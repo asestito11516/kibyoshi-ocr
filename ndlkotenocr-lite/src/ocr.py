@@ -158,7 +158,9 @@ def process(args):
             e2=time.time()
             #print("Text Recogntion Done. Calculation time:",e2-e1)
         allxmlstr+="</OCRDATASET>"
-        if tatelinecnt/alllinecnt>0.5:
+        # A scan with no detected lines is a valid empty prediction. Retain it
+        # for evaluation rather than crashing and losing the page from coverage.
+        if alllinecnt and tatelinecnt/alllinecnt>0.5:
             alltextlist=alltextlist[::-1]
         
         with open(os.path.join(args.output,os.path.basename(inputpath).split(".")[0]+".xml"),"w",encoding="utf-8") as wf:

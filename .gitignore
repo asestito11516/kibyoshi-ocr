@@ -10,3 +10,12 @@ data/ocr/
 
 .DS_Store
 Thumbs.db
+
+# Reproducible generated engine runs and evaluation reports
+data/runs/
+data/reports/
+
+# Local editorial drafts and their revision history (export/back up separately)
+data/editor/
+data/editor-*/
+

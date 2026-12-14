@@ -1,0 +1,4 @@
+{
+  "argv": ["C:/path/to/python.exe", "C:/path/to/your_kuronet_wrapper.py", "--image", "{image}", "--output", "{output}"],
+  "cwd": "."
+}

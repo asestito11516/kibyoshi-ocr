@@ -1,0 +1,7 @@
+{
+  "coordinate_system": "EXIF-oriented source-image pixels; bbox is x,y,width,height",
+  "regions": [
+    {"id": "line_1", "ref_lines": [1], "bbox": [100, 100, 40, 300], "tags": ["touching_picture", "small_text"], "note": "EXAMPLE coordinates and tags; replace after reviewing the source"},
+    {"id": "line_2", "ref_lines": [2], "bbox": [200, 100, 80, 300], "tags": ["clear_of_picture", "regular_text"], "note": "EXAMPLE control region; include correct text too"}
+  ]
+}

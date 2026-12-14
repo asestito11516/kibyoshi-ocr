@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kibyoshi OCR</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px Arial, sans-serif; color: #222; background: white; }
+    button, select, input { font: inherit; }
+    button, select { padding: 4px 8px; }
+    header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px; border-bottom: 1px solid #ccc; }
+    #status { margin-left: auto; color: #666; }
+    #error { margin: 0; padding: 8px 10px; color: #a00; }
+    #error:empty { display: none; }
+    main { display: grid; grid-template-columns: 1fr 1fr; height: calc(100vh - 54px); }
+    section { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    #imagePane { border-right: 1px solid #ccc; }
+    .toolbar { min-height: 45px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #ddd; }
+    .toolbar small { color: #666; }
+    #zoom { width: 90px; }
+    #viewport { flex: 1; overflow: auto; padding: 10px; background: #eee; }
+    #scan { display: block; background: white; touch-action: none; cursor: crosshair; user-select: none; }
+    #lines { overflow: auto; padding: 10px; flex: 1; position: relative; overflow-anchor: none; }
+    .line { display: grid; grid-template-columns: 42px 1fr 24px; gap: 6px; margin-bottom: 12px; align-items: start; }
+    .number { color: #666; padding-top: 8px; font-size: 12px; cursor: grab; user-select: none; touch-action: none; }
+    .number input { width: 42px; font: inherit; }
+    .line.dragging { opacity: 0; }
+    .line.shifting { transition: transform 160ms ease; }
+    .line-placeholder { position: absolute; border: 1px dashed #1769aa; background: #1769aa0a; pointer-events: none; }
+    .line.drag-preview { position: fixed; top: 0; left: 0; margin: 0; background: white; outline: 1px solid #1769aa; box-shadow: 0 4px 12px #0002; pointer-events: none; z-index: 1000; will-change: transform; }
+    body.reordering, body.reordering * { cursor: grabbing !important; user-select: none; }
+    @media (prefers-reduced-motion: reduce) { .line.shifting { transition: none; } }
+    textarea { width: 100%; padding: 5px; resize: vertical; font: 20px/1.6 'Yu Mincho', serif; border: 1px solid #bbb; border-radius: 0; }
+    .line.selected textarea { border-color: #1769aa; outline: 1px solid #1769aa; background: #f5faff; }
+    .line-actions { display: flex; gap: 2px; }
+    .line-actions button { border: 0; background: none; color: #555; cursor: pointer; padding: 5px 2px; min-width: 20px; }
+    .line-actions button:disabled { opacity: 0.3; cursor: default; }
+    .machine { grid-column: 2; font: 17px/1.6 'Yu Mincho', serif; color: #555; overflow-wrap: anywhere; }
+    mark { background: #ffe294; color: inherit; }
+    #result { padding: 10px; border-bottom: 1px solid #bbb; }
+    #result[hidden] { display: none; }
+    #resultText { white-space: pre-wrap; font: 18px/1.6 'Yu Mincho', serif; margin: 0 0 8px; }
+    @media (max-width: 700px) { main { grid-template-columns: 1fr; height: auto; } section { height: 70vh; } #status { margin-left: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <label>Book <select id="book" disabled></select></label>
+    <label>Page <select id="page"></select></label>
+    <button id="undo" disabled>Undo</button>
+    <button id="redo" disabled>Redo</button>
+    <button id="save">Save</button>
+    <button id="download" title="Save this page's transcription as a TXT file">Download text</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </header>
+  <p id="error" role="alert"></p>
+  <main>
+    <section id="imagePane" aria-label="Page image">
+      <div class="toolbar">
+        <button id="run" disabled>OCR selection</button>
+        <button id="clear">Clear selection</button>
+        <label>Zoom <input id="zoom" type="range" min="1" max="4" step="0.25" value="1"></label>
+      </div>
+      <div id="viewport">
+        <svg id="scan" xmlns="http://www.w3.org/2000/svg" aria-label="Drag around text to select it">
+          <image id="pageImage" />
+          <g id="lineBoxes" fill="none" stroke="#1769aa" stroke-opacity="0.65" pointer-events="none"></g>
+          <rect id="activeLine" fill="none" stroke="#1769aa" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none" />
+          <polyline id="selection" fill="#1769aa18" stroke="#1769aa" stroke-width="2" vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+    </section>
+    <section aria-label="Transcription">
+      <div class="toolbar">
+        <button id="addLine">Add blank line</button>
+        <small>Yellow marks uncertain characters in the original OCR.</small>
+      </div>
+      <div id="result" hidden>
+        <pre id="resultText"></pre>
+        <button id="addResult">Add text</button>
+        <button id="cancelResult">Cancel</button>
+      </div>
+      <div id="lines"></div>
+    </section>
+  </main>
+  <dialog id="addBookDialog">
+    <form id="bookForm">
+      <label>NDL book ID <input id="newBookId" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required autofocus></label>
+      <p><button type="submit">Add book</button> <button type="button" id="cancelBook">Cancel</button></p>
+    </form>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>

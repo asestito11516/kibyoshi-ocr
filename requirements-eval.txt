@@ -1,0 +1,3 @@
+# Scoring and alignment use only the Python standard library.
+# Image audit, engine validation and annotated-image reports:
+Pillow>=10
